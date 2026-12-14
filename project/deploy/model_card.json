@@ -1,1 +1,117 @@
-
+{
+    "name": "Madrid Housing Price Predictor",
+    "version": "3.0",
+    "what": "Estimación del precio anunciado por metro cuadrado de viviendas en Madrid mediante Random Forest.",
+    "task": "regression",
+    "target": "UNITPRICE",
+    "unit": "EUR/m2",
+    "algorithm": "Random Forest",
+    "created_at": "2026-12-14T17:29:05.662538+00:00",
+    "trained_on": {
+        "dataset": "Madrid_Sale_original.csv",
+        "location": "Madrid, España",
+        "year": 2018,
+        "training_periods": [
+            201803,
+            201806,
+            201809
+        ],
+        "test_period": 201812,
+        "training_records": 50545,
+        "test_records": 44270,
+        "total_records": 94815
+    },
+    "inputs": [
+        "CONSTRUCTEDAREA",
+        "ROOMNUMBER",
+        "BATHNUMBER",
+        "FLOORCLEAN",
+        "CADCONSTRUCTIONYEAR",
+        "DISTANCE_TO_CITY_CENTER",
+        "DISTANCE_TO_METRO",
+        "LONGITUDE",
+        "LATITUDE",
+        "HASLIFT",
+        "HASTERRACE",
+        "HASAIRCONDITIONING",
+        "HASPARKINGSPACE",
+        "FLATLOCATIONID",
+        "AMENITYID",
+        "CADASTRALQUALITYID"
+    ],
+    "number_of_features": 16,
+    "optional_cleaning_fields": [
+        "ASSETID",
+        "PERIOD"
+    ],
+    "excluded_predictors": [
+        "PRICE",
+        "UNITPRICE",
+        "ASSETID",
+        "PERIOD"
+    ],
+    "hyperparameters": {
+        "n_estimators": 100,
+        "max_depth": 16,
+        "min_samples_leaf": 5,
+        "max_features": 0.8,
+        "random_state": 42
+    },
+    "validation": {
+        "method": "Temporal cross-validation",
+        "number_of_folds": 2,
+        "selection_rule": "One standard error rule",
+        "mean_mae": 522.1
+    },
+    "test_score": {
+        "metric": "MAE",
+        "model": 516.87,
+        "todays_rule": 1077.08,
+        "baseline": "Mediana por comparables",
+        "rmse": 752.8,
+        "mae_reduction_percent": 52.01
+    },
+    "threshold": null,
+    "positive": null,
+    "uncertainty": {
+        "method": "Percentil 80 del error absoluto OOF",
+        "margin_eur_m2": 799.0,
+        "observed_coverage_percent": 80.01,
+        "coverage_by_predicted_price": {
+            "Bajo": 95.66,
+            "Intermedio": 82.25,
+            "Alto": 62.65
+        }
+    },
+    "intended_use": "Apoyo a la revisión y comparación de anuncios inmobiliarios históricos de Madrid.",
+    "limitations": [
+        "Datos correspondientes al año 2018.",
+        "Precios anunciados y no precios finales de compraventa.",
+        "Mayor error absoluto en zonas centrales.",
+        "Menor cobertura en viviendas de precio elevado.",
+        "Posible influencia de registros repetidos.",
+        "Coordenadas geográficas aproximadas.",
+        "Ausencia de información sobre reformas y conservación.",
+        "El conjunto de prueba ya fue evaluado en la entrega 2."
+    ],
+    "recommendations": [
+        "Mantener supervisión humana.",
+        "Revisar predicciones con discrepancias elevadas.",
+        "Actualizar y validar los datos antes de uso actual.",
+        "Monitorizar errores y cambios en las variables.",
+        "Evitar decisiones automáticas de tasación."
+    ],
+    "artifacts": {
+        "model": "project/model.joblib",
+        "preprocessing": "project/madrid_preprocessing.py",
+        "model_size_mb": 17.25
+    },
+    "versions": {
+        "python": "3.13.18",
+        "scikit-learn": "1.6.1",
+        "pandas": "2.2.3",
+        "numpy": "2.4.6",
+        "scipy": "1.16.3",
+        "joblib": "1.6.0"
+    }
+}
