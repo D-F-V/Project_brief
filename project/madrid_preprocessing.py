@@ -1,34 +1,46 @@
+
 import numpy as np
+import pandas as pd
 
-def limpiar_entradas(tabla):
-    """Aplicar las reglas fijas del proyecto sin aprender de los datos."""
-    datos = tabla.copy()
+def limpiar_entradas(datos):
 
-    # No se puede predecir sin una superficie válida
-    superficie = datos["CONSTRUCTEDAREA"]
-    if (superficie.isna() | ~np.isfinite(superficie) | (superficie <= 0)).any():
-        raise ValueError("La superficie debe ser un número positivo y finito.")
+    df = datos.copy()
 
-    # Dormitorios extremadamente poco plausibles
-    dormitorios = datos["ROOMNUMBER"]
-    ratio = superficie / dormitorios.where(dormitorios > 0)
-    sospechosos = (dormitorios > 0) & (ratio < 5)
-
-    datos.loc[sospechosos, "ROOMNUMBER"] = np.nan
-
-    # Corrección del registro geográfico auditado.
-    # ASSETID y PERIOD sirven para esta regla, no como predictores.
-    caso_geografico = (
-        datos["ASSETID"].eq("A7501251371917084834")
-        & datos["PERIOD"].eq(201806)
+    # Detección de dormitorios inconsistentes
+    dormitorios_invalidos = (
+        (df["ROOMNUMBER"] > 0) &
+        (
+            df["CONSTRUCTEDAREA"] /
+            df["ROOMNUMBER"].replace(0, np.nan) < 5
+        )
     )
 
-    columnas_geograficas = [
-        "LONGITUDE",
-        "LATITUDE",
-        "DISTANCE_TO_CITY_CENTER",
-        "DISTANCE_TO_METRO"
-    ]
-    datos.loc[caso_geografico, columnas_geograficas] = np.nan
+    df.loc[dormitorios_invalidos, "ROOMNUMBER"] = np.nan
 
-    return datos
+    # Anomalía geográfica identificada en los datos históricos
+    if {"ASSETID", "PERIOD"}.issubset(df.columns):
+
+        geografia_invalida = (
+            (df["ASSETID"] == "A7501251371917084834") &
+            (df["PERIOD"] == 201806)
+        )
+
+        columnas_geograficas = [
+            "DISTANCE_TO_CITY_CENTER",
+            "DISTANCE_TO_METRO",
+            "DISTANCE_TO_CASTELLANA",
+            "LONGITUDE",
+            "LATITUDE"
+        ]
+
+        columnas_disponibles = [
+            columna for columna in columnas_geograficas
+            if columna in df.columns
+        ]
+
+        df.loc[
+            geografia_invalida,
+            columnas_disponibles
+        ] = np.nan
+
+    return df
